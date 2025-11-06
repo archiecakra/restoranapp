@@ -4,19 +4,61 @@ import java.util.ArrayList;
 
 public class Main {
     public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
         System.out.println("Selamat datang di restoran kami!\n");
-        Restoran.Menu.tampilkanMenu();
 
         Restoran resto = new Restoran();
         Restoran.Menu menu = resto.new Menu();
+        Restoran.Manajemen mgmt = resto.new Manajemen();
 
-        Restoran.Menu.Pesanan[] pesanan = menu.pesanDariUser();
-        if (pesanan == null || pesanan.length == 0) {
-            System.out.println("Tidak ada pesanan. Terima kasih!");
-            return;
+        while (true) {
+            System.out.println("====================");
+            System.out.println("  APLIKASI RESTORAN");
+            System.out.println("====================");
+            System.out.println("1. Menu Pelanggan");
+            System.out.println("2. Pengelolaan Menu");
+            System.out.println("0. Keluar");
+
+            int pilih;
+            while (true) {
+                System.out.print("Pilih menu: ");
+                String line = sc.nextLine().trim();
+                try {
+                    pilih = Integer.parseInt(line);
+                    if (pilih < 0 || pilih > 2) {
+                        System.out.println("Input harus antara 0 - 2. Coba lagi.");
+                        continue;
+                    }
+                    break;
+                } catch (NumberFormatException e) {
+                    System.out.println("Input bukan angka yang valid. Coba lagi.");
+                }
+            }
+
+            if (pilih == 0) {
+                System.out.println("Terima kasih! Sampai jumpa.");
+                break;
+            }
+
+            if (pilih == 1) {
+                System.out.println("\n===== MENU PELANGGAN =====");
+                Restoran.Menu.tampilkanMenu();
+                Restoran.Menu.Pesanan[] pesanan = menu.pesanDariUser();
+
+                if (pesanan == null || pesanan.length == 0) {
+                    System.out.println("Tidak ada pesanan.");
+                } else {
+                    menu.cetakStruk(pesanan);
+                }
+            } else if (pilih == 2) {
+                mgmt.tampilkanMenuPengelolaan(sc);
+            }
+
+            System.out.println();
+
         }
 
-        menu.cetakStruk(pesanan);
     }
 }
 
@@ -58,27 +100,77 @@ class Restoran {
             }
         }
 
-        static final Item[] daftarMenu = {
-                new Item("Nasi Goreng", 25000.0, Kategori.Makanan),
-                new Item("Mie Ayam", 23000.0, Kategori.Makanan),
-                new Item("Rendang", 28000.0, Kategori.Makanan),
-                new Item("Sate", 25000.0, Kategori.Makanan),
-                new Item("Bakso", 28000.0, Kategori.Makanan),
-                new Item("Es Teh", 5000.0, Kategori.Minuman),
-                new Item("Es Cendol", 15000.0, Kategori.Minuman),
-                new Item("Es Teler", 20000.0, Kategori.Minuman),
-                new Item("Soda Gembira", 25000.0, Kategori.Minuman),
-                new Item("Kopi", 10000.0, Kategori.Minuman)
-        };
+        static java.util.List<Item> daftarMenu = new java.util.ArrayList<>(
+                java.util.Arrays.asList(
+                        new Item("Nasi Goreng", 25000.0, Kategori.Makanan),
+                        new Item("Mie Ayam", 23000.0, Kategori.Makanan),
+                        new Item("Rendang", 28000.0, Kategori.Makanan),
+                        new Item("Sate", 25000.0, Kategori.Makanan),
+                        new Item("Bakso", 28000.0, Kategori.Makanan),
+                        new Item("Es Teh", 5000.0, Kategori.Minuman),
+                        new Item("Es Cendol", 15000.0, Kategori.Minuman),
+                        new Item("Es Teler", 20000.0, Kategori.Minuman),
+                        new Item("Soda Gembira", 25000.0, Kategori.Minuman),
+                        new Item("Kopi", 10000.0, Kategori.Minuman)));
 
-        public static void tampilkanMenu() {
-            System.out.println("=== DAFTAR MENU RESTORAN ===");
-            for (int i = 0; i < daftarMenu.length; i++) {
-                Item item = daftarMenu[i];
-                System.out.printf("%2d. %-15s (%s) - Rp %.0f%n",
-                        (i + 1), item.nama, item.kategori, item.harga);
+        static void tampilkanMenu() {
+            if (daftarMenu.isEmpty()) {
+                System.out.println("(Belum ada menu)");
+                return;
             }
-            System.out.println("=============================\n");
+
+            // Bagian Minuman
+            System.out.println("Minuman:");
+            boolean adaMinuman = false;
+            for (int i = 0; i < daftarMenu.size(); i++) {
+                Item m = daftarMenu.get(i);
+                if (m.kategori == Restoran.Kategori.Minuman) {
+                    adaMinuman = true;
+                    System.out.println("[" + (i + 1) + "] " + m.nama + " - " + m.harga);
+                }
+            }
+            if (!adaMinuman) {
+                System.out.println("(Tidak ada)");
+            }
+
+            // Spasi pemisah
+            System.out.println();
+
+            // Bagian Makanan
+            System.out.println("Makanan:");
+            boolean adaMakanan = false;
+            for (int i = 0; i < daftarMenu.size(); i++) {
+                Item m = daftarMenu.get(i);
+                if (m.kategori == Restoran.Kategori.Makanan) {
+                    adaMakanan = true;
+                    System.out.println("[" + (i + 1) + "] " + m.nama + " - " + m.harga);
+                }
+            }
+            if (!adaMakanan) {
+                System.out.println("(Tidak ada)");
+            }
+        }
+
+        static void tambahMenu(Item baru) {
+            if (baru == null)
+                throw new IllegalArgumentException("Item tidak boleh null");
+            if (baru.harga <= 0)
+                throw new IllegalArgumentException("Harga harus > 0");
+            daftarMenu.add(baru);
+        }
+
+        static void ubahHarga(int index1Based, double hargaBaru) {
+            if (index1Based < 1 || index1Based > daftarMenu.size())
+                throw new IllegalArgumentException("Index tidak valid");
+            if (hargaBaru <= 0)
+                throw new IllegalArgumentException("Harga harus > 0");
+            daftarMenu.get(index1Based - 1).harga = hargaBaru;
+        }
+
+        static void hapusMenu(int index1Based) {
+            if (index1Based < 1 || index1Based > daftarMenu.size())
+                throw new IllegalArgumentException("Index tidak valid");
+            daftarMenu.remove(index1Based - 1);
         }
 
         public static Item cariItem(String nama) {
@@ -257,6 +349,208 @@ class Restoran {
             Pesanan[] pesananArray = new Pesanan[daftarPesanan.size()];
             return daftarPesanan.toArray(pesananArray);
         }
+
+    }
+
+    class Manajemen {
+
+        Manajemen() {
+        }
+
+        void tampilkanMenuPengelolaan(java.util.Scanner sc) {
+            while (true) {
+                System.out.println("===== PENGELOLAAN MENU (OWNER) =====");
+                System.out.println("1. Tambah Menu Baru");
+                System.out.println("2. Ubah Harga Menu");
+                System.out.println("3. Hapus Menu");
+                System.out.println("4. Lihat Daftar Menu");
+                System.out.println("0. Kembali");
+
+                int pilih;
+                while (true) {
+                    System.out.print("Pilih: ");
+                    String line = sc.nextLine().trim();
+                    try {
+                        pilih = Integer.parseInt(line);
+                        if (pilih < 0 || pilih > 4) {
+                            System.out.println("Input harus antara 0 - 4. Coba lagi.");
+                            continue;
+                        }
+                        break;
+                    } catch (NumberFormatException e) {
+                        System.out.println("Input bukan angka yang valid. Coba lagi.");
+                    }
+                }
+
+                if (pilih == 0)
+                    return;
+                switch (pilih) {
+                    case 1 -> tambahMenuBaru(sc);
+                    case 2 -> ubahHargaMenu(sc);
+                    case 3 -> hapusMenu(sc);
+                    case 4 -> Menu.tampilkanMenu();
+                }
+            }
+        }
+
+        private void tambahMenuBaru(java.util.Scanner sc) {
+            System.out.println("--- Tambah Menu Baru ---");
+            String nama;
+            while (true) {
+                System.out.print("Nama menu  : ");
+                nama = sc.nextLine().trim();
+                if (!nama.isEmpty())
+                    break;
+                System.out.println("Input tidak boleh kosong. Coba lagi.");
+            }
+
+            Restoran.Kategori kategori;
+            while (true) {
+                System.out.println("Pilih kategori:");
+                System.out.println("1. Makanan");
+                System.out.println("2. Minuman");
+                System.out.print("Pilihan: ");
+                String line = sc.nextLine().trim();
+                if ("1".equals(line)) {
+                    kategori = Restoran.Kategori.Makanan;
+                    break;
+                }
+                if ("2".equals(line)) {
+                    kategori = Restoran.Kategori.Minuman;
+                    break;
+                }
+                System.out.println("Pilihan tidak valid. Coba lagi.");
+            }
+
+            double harga;
+            while (true) {
+                System.out.print("Harga (Rp): ");
+                String line = sc.nextLine().trim().replace(",", ".");
+                try {
+                    harga = Double.parseDouble(line);
+                    if (harga <= 0) {
+                        System.out.println("Nilai harus > 0. Coba lagi.");
+                        continue;
+                    }
+                    break;
+                } catch (NumberFormatException e) {
+                    System.out.println("Input bukan angka desimal yang valid. Coba lagi.");
+                }
+            }
+
+            System.out.println("Data yang akan ditambahkan:");
+            System.out.println("Nama     : " + nama);
+            System.out.println("Kategori : " + kategori);
+            System.out.println("Harga    : " + harga);
+            System.out.print("Ketik 'Ya' untuk konfirmasi tambah: ");
+            String ans = sc.nextLine().trim();
+            if (ans.equalsIgnoreCase("Ya")) {
+                // Jika Item non-static: ganti dengan menuRef.new Item(...)
+                Menu.Item baru = new Menu.Item(nama, harga, kategori);
+                Menu.tambahMenu(baru);
+                System.out.println("Berhasil menambahkan menu.");
+            } else {
+                System.out.println("Dibatalkan. Tidak ada perubahan.");
+            }
+        }
+
+        private void ubahHargaMenu(java.util.Scanner sc) {
+            if (Menu.daftarMenu.isEmpty()) {
+                System.out.println("Belum ada menu.");
+                return;
+            }
+            System.out.println("--- Ubah Harga Menu ---");
+            Menu.tampilkanMenu();
+
+            int idx;
+            while (true) {
+                System.out.print("Masukkan nomor menu (0 untuk kembali): ");
+                String line = sc.nextLine().trim();
+                try {
+                    idx = Integer.parseInt(line);
+                    if (idx == 0)
+                        return;
+                    if (idx < 1 || idx > Menu.daftarMenu.size()) {
+                        System.out.println("Index tidak valid. Coba lagi.");
+                        continue;
+                    }
+                    break;
+                } catch (NumberFormatException e) {
+                    System.out.println("Input bukan angka yang valid. Coba lagi.");
+                }
+            }
+
+            var target = Menu.daftarMenu.get(idx - 1);
+            System.out.println("Anda memilih: " + target.nama + " (Saat ini: " + target.harga + ")");
+
+            double hargaBaru;
+            while (true) {
+                System.out.print("Harga baru (Rp): ");
+                String line = sc.nextLine().trim().replace(",", ".");
+                try {
+                    hargaBaru = Double.parseDouble(line);
+                    if (hargaBaru <= 0) {
+                        System.out.println("Nilai harus > 0. Coba lagi.");
+                        continue;
+                    }
+                    break;
+                } catch (NumberFormatException e) {
+                    System.out.println("Input bukan angka desimal yang valid. Coba lagi.");
+                }
+            }
+
+            System.out.println("Konfirmasi perubahan harga:");
+            System.out.println("Menu  : " + target.nama);
+            System.out.println("Dari  : " + target.harga);
+            System.out.println("Menjadi: " + hargaBaru);
+            System.out.print("Ketik 'Ya' untuk konfirmasi ubah: ");
+            String ans = sc.nextLine().trim();
+            if (ans.equalsIgnoreCase("Ya")) {
+                Menu.ubahHarga(idx, hargaBaru);
+                System.out.println("Harga berhasil diubah.");
+            } else {
+                System.out.println("Dibatalkan. Tidak ada perubahan.");
+            }
+        }
+
+        private void hapusMenu(java.util.Scanner sc) {
+            if (Menu.daftarMenu.isEmpty()) {
+                System.out.println("Belum ada menu.");
+                return;
+            }
+            System.out.println("--- Hapus Menu ---");
+            Menu.tampilkanMenu();
+
+            int idx;
+            while (true) {
+                System.out.print("Masukkan nomor menu (0 untuk kembali): ");
+                String line = sc.nextLine().trim();
+                try {
+                    idx = Integer.parseInt(line);
+                    if (idx == 0)
+                        return;
+                    if (idx < 1 || idx > Menu.daftarMenu.size()) {
+                        System.out.println("Index tidak valid. Coba lagi.");
+                        continue;
+                    }
+                    break;
+                } catch (NumberFormatException e) {
+                    System.out.println("Input bukan angka yang valid. Coba lagi.");
+                }
+            }
+
+            var target = Menu.daftarMenu.get(idx - 1);
+            System.out.println("Anda memilih: " + target.nama + " - " + target.harga);
+            System.out.print("Ketik 'Ya' untuk konfirmasi hapus: ");
+            String ans = sc.nextLine().trim();
+            if (ans.equalsIgnoreCase("Ya")) {
+                Menu.hapusMenu(idx);
+                System.out.println("Menu berhasil dihapus.");
+            } else {
+                System.out.println("Dibatalkan. Tidak ada perubahan.");
+            }
+        }
+
 
     }
 
